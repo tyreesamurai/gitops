@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: home-assistant
+  name: home-assistant
+  namespace: home-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: home-assistant
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: home-assistant
+    spec:
+      containers:
+      - image: ghcr.io/home-assistant/home-assistant:stable
+        name: home-assistant
+        resources: {}
+status: {}
