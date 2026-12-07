@@ -6,15 +6,15 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-  - host: assistant.localhost
-    http:
-      paths:
-      - backend:
-          service:
-            name: home-assistant
-            port:
-              number: 8123
-        path: /
-        pathType: Prefix
+    - host: assistant.${cluster_domain}
+      http:
+        paths:
+          - backend:
+              service:
+                name: home-assistant
+                port:
+                  number: 8123
+            path: /
+            pathType: Prefix
 status:
   loadBalancer: {}
