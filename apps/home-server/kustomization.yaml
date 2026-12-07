@@ -4,8 +4,9 @@ kind: Kustomization
 # configurations:
 #   -
 
-# resources:
-#   -
+resources:
+  - ../base/
+  - cloudflare
 
 # components:
 #   -

@@ -12,5 +12,8 @@ resources:
 # components:
 #   -
 
-# configMapGenerator:
-#   -
+configMapGenerator:
+  - name: home-assistant-config
+    namespace: home-assistant
+    files:
+      - configuration.yaml
