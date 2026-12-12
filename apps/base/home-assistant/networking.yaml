@@ -1,0 +1,52 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+spec:
+  selector:
+    istio: ingress # verify against your gateway pod's labels
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "assistant.localhost"
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+spec:
+  hosts:
+    - "assistant.localhost"
+  gateways:
+    - home-assistant
+  http:
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: home-assistant
+            port:
+              number: 8123
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: home-assistant
+  name: home-assistant
+  namespace: home-assistant
+spec:
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP
+      targetPort: 8123
+  selector:
+    app: home-assistant
+  type: ClusterIP
