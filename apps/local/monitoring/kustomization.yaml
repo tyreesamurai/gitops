@@ -6,10 +6,8 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
-  - gateway.yaml
-  - helm-repo.yaml
-  - helm-release.yaml
-  # - services.yaml
+  - grafana
+  - prometheus
 
 # components:
 #   -
