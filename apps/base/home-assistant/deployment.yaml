@@ -19,6 +19,9 @@ spec:
       containers:
         - image: ghcr.io/home-assistant/home-assistant:stable
           name: home-assistant
+          ports:
+            - name: http
+              containerPort: 8123
           resources: {}
           volumeMounts:
             - mountPath: /config/configuration.yaml

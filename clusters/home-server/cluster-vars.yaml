@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-vars
+  namespace: flux-system
+data:
+  cluster_name: home-server
+  cluster_domain: tyree.dev
+  istio_version: "1.32.1"

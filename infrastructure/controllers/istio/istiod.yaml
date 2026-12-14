@@ -1,0 +1,38 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: istiod
+  namespace: istio-system
+spec:
+  interval: 12h
+  url: oci://ghcr.io/istio/release/charts/istiod
+  ref:
+    tag: ${istio_version}
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: istiod
+  namespace: istio-system
+spec:
+  interval: 30m
+  releaseName: istiod
+  chartRef:
+    kind: OCIRepository
+    name: istiod
+  dependsOn:
+    - name: istio-base
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+      remediateLastFailure: true
+  values:
+    meshConfig:
+      accessLogFile: /dev/stdout
+      accessLogEncoding: JSON
+      defaultConfig:
+        holdApplicationUntilProxyStarts: true

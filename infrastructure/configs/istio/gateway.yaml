@@ -1,0 +1,29 @@
+# TODO: Create wildcard-tls secret in istio-ingress namespace
+# TODO: Use cert-manager to own & handle certificates
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: public-gateway
+  namespace: istio-ingress
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*/*.${cluster_domain}"
+      tls:
+        httpsRedirect: true
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts:
+        - "*/*.${cluster_domain}"
+      tls:
+        mode: SIMPLE
+        credentialName: wildcard-tls
+        minProtocolVersion: TLSV1_2

@@ -7,8 +7,8 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - deployment.yaml
-  - gateway.yaml
-  - services.yaml
+  - service.yaml
+  - httproute.yaml
 
 # components:
 #   -
