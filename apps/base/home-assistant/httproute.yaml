@@ -9,10 +9,6 @@ spec:
       namespace: istio-ingress
   hostnames: ["assistant.${cluster_domain}"]
   rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /
-      backendRefs:
+    - backendRefs:
         - name: home-assistant
           port: 80

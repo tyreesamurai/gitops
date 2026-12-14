@@ -15,5 +15,3 @@ spec:
   selector:
     app: home-assistant
   type: ClusterIP
-status:
-  loadBalancer: {}
