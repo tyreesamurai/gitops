@@ -7,7 +7,7 @@ spec:
   interval: 24h
   url: https://github.com/kubernetes-sigs/gateway-api
   ref:
-    tag: ${gateway_api_version}
+    semver: ${gateway_api_version}
   ignore: |
     # pull only the CRDs, not the whole repo
     /*

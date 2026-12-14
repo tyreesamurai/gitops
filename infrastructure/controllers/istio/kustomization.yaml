@@ -4,7 +4,6 @@ resources:
   - namespaces.yaml
   - base.yaml
   - istiod.yaml
-  - gateway.yaml
 labels:
   - pairs:
       app.kubernetes.io/part-of: istio

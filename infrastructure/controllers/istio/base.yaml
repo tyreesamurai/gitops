@@ -7,7 +7,7 @@ spec:
   interval: 12h
   url: oci://ghcr.io/istio/release/charts/base
   ref:
-    tag: ${istio_version}
+    semver: ${istio_version}
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
