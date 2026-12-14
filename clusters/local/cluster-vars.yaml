@@ -6,4 +6,5 @@ metadata:
 data:
   cluster_name: local
   cluster_domain: localhost
-  istio_version: "1.32.1"
+  istio_version: "^1.32.1"
+  gateway_api_version: "^1.7.0"
