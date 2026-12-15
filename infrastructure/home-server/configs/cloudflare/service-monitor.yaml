@@ -5,14 +5,14 @@ metadata:
   name: cloudflared-metrics
   namespace: cloudflare
   labels:
-    app: cloudflared # <- what the ServiceMonitor below selects on
+    app: cloudflared
 spec:
   selector:
-    pod: cloudflared # <- pod labels from tunnel.yaml
+    pod: cloudflared
   ports:
     - name: metrics
       port: 2000
-      targetPort: metrics # <- named containerPort in tunnel.yaml
+      targetPort: metrics
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -24,6 +24,6 @@ spec:
     matchLabels:
       app: cloudflared
   endpoints:
-    - port: metrics # <- Service port NAME, not number
+    - port: metrics
       path: /metrics
       interval: 30s
