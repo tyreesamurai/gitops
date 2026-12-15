@@ -1,0 +1,16 @@
+# Teaches kustomize that HelmRelease.spec.valuesFrom[].name points at a ConfigMap/Secret,
+# so the hashed name from configMapGenerator (e.g. monitoring-values-7b9f2k4h8c) gets
+# written into the HelmRelease. A changed values.yaml -> new name -> new HelmRelease spec
+# -> helm-controller upgrades immediately instead of waiting for the next interval.
+# https://fluxcd.io/flux/guides/helmreleases/#refer-to-values-in-configmaps-generated-with-kustomize
+nameReference:
+  - kind: ConfigMap
+    version: v1
+    fieldSpecs:
+      - path: spec/valuesFrom/name
+        kind: HelmRelease
+  - kind: Secret
+    version: v1
+    fieldSpecs:
+      - path: spec/valuesFrom/name
+        kind: HelmRelease

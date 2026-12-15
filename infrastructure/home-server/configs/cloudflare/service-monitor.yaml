@@ -1,0 +1,29 @@
+# Service exists only so Prometheus can discover cloudflared's metrics endpoint.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudflared-metrics
+  namespace: cloudflare
+  labels:
+    app: cloudflared # <- what the ServiceMonitor below selects on
+spec:
+  selector:
+    pod: cloudflared # <- pod labels from tunnel.yaml
+  ports:
+    - name: metrics
+      port: 2000
+      targetPort: metrics # <- named containerPort in tunnel.yaml
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cloudflared
+  namespace: cloudflare
+spec:
+  selector:
+    matchLabels:
+      app: cloudflared
+  endpoints:
+    - port: metrics # <- Service port NAME, not number
+      path: /metrics
+      interval: 30s

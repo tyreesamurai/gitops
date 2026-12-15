@@ -3,5 +3,5 @@ kind: Kustomization
 resources:
   - gateway-api
   - istio
-  # - kube-prometheus-stack
+  - kube-prometheus-stack
   # - certmanager

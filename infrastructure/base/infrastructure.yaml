@@ -6,7 +6,7 @@ metadata:
 spec:
   interval: 1h
   retryInterval: 2m
-  timeout: 10m
+  timeout: 15m # >= the slowest HelmRelease timeout (kube-prometheus-stack)
   sourceRef:
     kind: GitRepository
     name: flux-system

@@ -8,3 +8,4 @@ data:
   cluster_domain: localhost
   istio_version: "^1.32.1"
   gateway_api_version: "^1.7.0"
+  kube_prometheus_stack_version: "^96.2.2"

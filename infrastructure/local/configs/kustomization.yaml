@@ -2,3 +2,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base/configs
+  # Monitoring UIs are local-only: Prometheus/Alertmanager have no auth, so they must not
+  # sit behind the home-server gateway/tunnel.
+  - httproutes.yaml

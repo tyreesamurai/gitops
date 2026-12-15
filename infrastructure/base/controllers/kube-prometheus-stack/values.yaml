@@ -1,0 +1,135 @@
+crds:
+  enabled: true
+
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    retention: 30d
+    retentionSize: 17GB
+    walCompression: true
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 20Gi
+
+    enableRemoteWriteReceiver: true
+    enableAdminAPI: false
+
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        memory: 3Gi
+
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    retention: 120h
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 2Gi
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+  # Routing / receivers (ntfy etc.) go here OR in AlertmanagerConfig CRDs - pick one.
+  # Until you add a real receiver, everything goes to the chart's "null" receiver.
+  # config:
+  #   route:
+  #     group_by: ["alertname", "namespace"]
+  #     receiver: "null"
+  #     routes:
+  #       - receiver: "null"
+  #         matchers: ['alertname = "Watchdog"']
+
+grafana:
+  enabled: true
+  defaultDashboardsTimezone: browser
+  # No existingSecret until SOPS is set up: the chart generates a random admin password
+  # (persisted across upgrades). Read it with:
+  #   kubectl get secret -n monitoring kube-prometheus-stack-grafana -o jsonpath='{.data.admin-password}' | base64 -d
+  # admin:
+  #   existingSecret: grafana-admin # keys: admin-user, admin-password
+  grafana.ini:
+    server:
+      root_url: "http://grafana.${cluster_domain}"
+    analytics:
+      check_for_updates: false
+      reporting_enabled: false
+  persistence:
+    enabled: true
+    size: 2Gi
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL
+    datasources:
+      enabled: true
+  # Loki is NOT part of kube-prometheus-stack. Once its own HelmRelease exists, uncomment:
+  # additionalDataSources:
+  #   - name: Loki
+  #     type: loki
+  #     uid: loki
+  #     access: proxy
+  #     url: http://loki.monitoring.svc.cluster.local:3100
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+nodeExporter:
+  enabled: true
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: true
+kubeStateMetrics:
+  enabled: true
+kubelet:
+  enabled: true
+kubeApiServer:
+  enabled: true
+coreDns:
+  enabled: true
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+defaultRules:
+  create: true
+  rules:
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeProxy: false
+    etcd: false
