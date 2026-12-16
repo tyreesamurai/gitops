@@ -4,4 +4,5 @@ metadata:
   name: home-assistant
   labels:
     istio-injection: enabled
+    gateway-access: true
 spec: {}

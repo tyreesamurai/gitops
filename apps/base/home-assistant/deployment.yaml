@@ -10,24 +10,65 @@ spec:
   selector:
     matchLabels:
       app: home-assistant
-  strategy: {}
+  # prevents SQLite database from being opened by two pods at once
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: home-assistant
     spec:
+      initContainers:
+        - name: seed-config
+          image: ghcr.io/home-assistant/home-assistant:stable
+          command:
+            - sh
+            - -c
+            - |
+              if [ ! -f /config/configuration.yaml ]; then
+                cp /seed/configuration.yaml /config/configuration.yaml
+                echo "Seeded /config/configuration.yaml"
+              else
+                echo "/config/configuration.yaml exists, leaving it alone"
+              fi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: seed
+              mountPath: /seed
+              readOnly: true
       containers:
         - image: ghcr.io/home-assistant/home-assistant:stable
           name: home-assistant
           ports:
             - name: http
               containerPort: 8123
-          resources: {}
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           volumeMounts:
-            - mountPath: /config/configuration.yaml
-              subPath: configuration.yaml
-              name: config
+            - name: config
+              mountPath: /config
       volumes:
         - name: config
+          persistentVolumeClaim:
+            claimName: home-assistant-config
+        - name: seed
           configMap:
             name: home-assistant-config
