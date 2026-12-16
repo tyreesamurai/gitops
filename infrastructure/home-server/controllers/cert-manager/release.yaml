@@ -6,6 +6,9 @@ metadata:
 spec:
   interval: 1h
   url: oci://quay.io/jetstack/charts/cert-manager
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
   ref:
     semver: "${cert_manager_version:=~1.21.3}"
 ---

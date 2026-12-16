@@ -1,13 +1,3 @@
-# Flux equivalent of:
-#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-#   helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitoring --create-namespace
-#
-# - "helm repo add"        -> OCIRepository (the chart is also published to ghcr.io as OCI)
-# - "helm install ..."     -> HelmRelease
-# - "--create-namespace"   -> an explicit Namespace (the HelmRelease object itself has to live somewhere)
-#
-# Chart docs:   https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
-# All values:   helm show values oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack --version <ver>
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
@@ -17,9 +7,6 @@ spec:
   interval: 12h
   url: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
   ref:
-    # Override per cluster in cluster-vars (e.g. kube_prometheus_stack_version: "~96.2.2").
-    # The ":=" gives a default if the var isn't set. Pin to a MAJOR version: majors of this
-    # chart often carry CRD / breaking changes - read the "Upgrading" section before bumping.
     semver: "${kube_prometheus_stack_version:=~96.2.2}"
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -44,16 +31,7 @@ spec:
     remediation:
       retries: 3
       remediateLastFailure: true
-  # Chart values live in values.yaml next to this file. kustomization.yaml turns it into a
-  # ConfigMap (configMapGenerator) and kustomizeconfig.yaml rewrites the name below to the
-  # hashed one, so editing values.yaml triggers a helm upgrade on the next Flux sync.
-  # Entries merge in order (later wins). Don't add an inline `values:` block as well - it is
-  # merged last and silently overrides everything here.
   valuesFrom:
     - kind: ConfigMap
       name: monitoring-values
       valuesKey: values.yaml
-    # Secrets (Grafana admin, Alertmanager receivers) go AFTER the ConfigMap, once SOPS is set up:
-    # - kind: Secret
-    #   name: alertmanager-receivers
-    #   valuesKey: values.yaml
