@@ -13,3 +13,14 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: https
+      hostname: "*.${cluster_domain}"
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: wildcard-tyree-dev-tls
+      allowedRoutes:
+        namespaces:
+          from: All
