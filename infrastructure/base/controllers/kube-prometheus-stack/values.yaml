@@ -22,7 +22,7 @@ prometheus:
             requests:
               storage: 20Gi
 
-    enableRemoteWriteReceiver: true
+    enableRemoteWriteReceiver: false
     enableAdminAPI: false
 
     resources:
@@ -65,11 +65,11 @@ grafana:
   # No existingSecret until SOPS is set up: the chart generates a random admin password
   # (persisted across upgrades). Read it with:
   #   kubectl get secret -n monitoring kube-prometheus-stack-grafana -o jsonpath='{.data.admin-password}' | base64 -d
-  # admin:
-  #   existingSecret: grafana-admin # keys: admin-user, admin-password
+  admin:
+    existingSecret: grafana-admin
   grafana.ini:
     server:
-      root_url: "http://grafana.${cluster_domain}"
+      root_url: "https://grafana.${cluster_domain}"
     analytics:
       check_for_updates: false
       reporting_enabled: false
