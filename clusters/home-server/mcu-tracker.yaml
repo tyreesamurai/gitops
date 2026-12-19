@@ -1,0 +1,36 @@
+# MCU tracker (Tyree, Nikki & Daphne): manifests live in the app's own repo under k8s/.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: mcu-tracker
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: https://github.com/tyreesamurai/marvel-bracket
+  ref:
+    branch: main
+  ignore: |
+    /*
+    !/k8s/
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mcu-tracker
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-configs
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  path: ./k8s
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: mcu-tracker
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-vars
