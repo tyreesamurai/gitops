@@ -4,7 +4,7 @@ metadata:
   name: home-assistant
   labels:
     istio-injection: enabled
-    gateway-access: true
+    gateway-access: "true"
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
 spec: {}
